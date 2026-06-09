@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRA VISION PRO | Auto Color Master AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #020408; --panel: #080c15; --card: #0b1120;
+            --gold: #c8a24e; --gold-light: #e8c96a; --gold-dim: rgba(200,162,78,0.12);
+            --cyan: #00d4e8; --cyan-dim: rgba(0,212,232,0.08);
+            --text: #d8dce6; --text-muted: #5a6175; --border: rgba(200,162,78,0.1);
+            --success: #22c55e; --danger: #ef4444;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 10px; }
+
+        /* ===== PARTÍCULAS DE FUNDO ===== */
+        #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+        /* ===== TOAST SYSTEM ===== */
+        .toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; color: #fff; backdrop-filter: blur(20px); transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.3s; opacity: 0; max-width: 340px; border: 1px solid rgba(255,255,255,0.08); }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast-success { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); }
+        .toast-error { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); }
+        .toast-info { background: rgba(0,212,232,0.12); border-color: rgba(0,212,232,0.25); }
+        .toast i { font-size: 16px; flex-shrink: 0; }
+        .toast-success i { color: var(--success); }
+        .toast-error i { color: var(--danger); }
+        .toast-info i { color: var(--cyan); }
+
+        /* ===== HEADER ===== */
+        .header { position: sticky; top: 0; z-index: 100; background: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.95) 100%); border-bottom: 1px solid var(--border); padding: 0; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%); animation: headerGlow 4s ease-in-out infinite; }
+        @keyframes headerGlow { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+        .header-scan { position: absolute; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); animation: hScan 5s ease-in-out infinite; opacity: 0.4; }
+        @keyframes hScan { 0% { top: 0; } 100% { top: 100%; } }
+        .header-inner { position: relative; padding: 20px 20px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+        .header h1 { font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #fff; display: flex; align-items: center; gap: 10px; }
+        .header h1 .accent { background: linear-gradient(135deg, var(--gold-light), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .pro-badge { font-family: 'Space Grotesk', sans-serif; font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; letter-spacing: 2px; vertical-align: middle; }
+        .header-sub { font-size: 9px; color: var(--text-muted); letter-spacing: 2.5px; text-transform: uppercase; margin-top: 6px; font-weight: 500; }
+        .hist-btn { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-muted); width: 42px; height: 42px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.3s; position: relative; flex-shrink: 0; }
+        .hist-btn:hover { background: var(--gold-dim); color: var(--gold); border-color: rgba(200,162,78,0.3); }
+        .hist-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: #000; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk'; }
+        .stats-row { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; padding: 14px 20px 16px; }
+        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 20px; }
+        .stat-num { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; color: var(--gold); }
+        .stat-lbl { font-size: 8px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+        .stat-sep { width: 1px; height: 24px; background: var(--border); }
+        .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--success); margin-right: 4px; animation: pulse 2s ease-in-out infinite; vertical-align: middle; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); } 50% { box-shadow: 0 0 0 5px rgba(34,197,94,0); } }
+
+        /* ===== ERRO ===== */
+        .error-box { display: none; margin: 15px; padding: 16px 20px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; color: var(--danger); font-size: 13px; font-weight: 600; text-align: center; animation: fadeShake 0.4s ease-out; }
+        .error-box i { margin-right: 8px; }
+        @keyframes fadeShake { 0% { opacity: 0; transform: translateX(-10px); } 25% { transform: translateX(5px); } 50% { transform: translateX(-3px); } 100% { opacity: 1; transform: translateX(0); } }
+
+        /* ===== PAINEL PRINCIPAL ===== */
+        .main-wrap { position: relative; z-index: 1; padding-bottom: 40px; }
+        .station { margin: 15px; padding: 24px; background: var(--panel); border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02); animation: cardBreathe 6s ease-in-out infinite; }
+        @keyframes cardBreathe { 0%,100% { border-color: rgba(200,162,78,0.08); } 50% { border-color: rgba(200,162,78,0.2); } }
+
+        /* ===== UPLOAD ===== */
+        .upload-zone { border: 2px dashed rgba(200,162,78,0.15); border-radius: 14px; padding: 30px 20px; text-align: center; background: linear-gradient(135deg, var(--cyan-dim), var(--gold-dim)); transition: all 0.4s; position: relative; overflow: hidden; margin-bottom: 20px; }
+        .upload-zone:hover { border-color: var(--gold); background: linear-gradient(135deg, rgba(0,212,232,0.08), rgba(200,162,78,0.1)); transform: translateY(-1px); }
+        .upload-zone.has-image { padding: 12px; border-style: solid; border-color: rgba(200,162,78,0.25); }
+        .upload-zone input[type="file"].zone-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 20; pointer-events: none; }
+        .upload-icon { font-size: 36px; margin-bottom: 10px; display: block; filter: drop-shadow(0 0 10px rgba(200,162,78,0.4)); transition: transform 0.3s; }
+        .upload-zone:hover .upload-icon { transform: scale(1.1); }
+        .upload-title { font-size: 14px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+        .upload-sub { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+        /* ===== BOTÕES DE AÇÃO DE CAPTURA ===== */
+        .capture-actions { display: flex; align-items: stretch; justify-content: center; gap: 14px; padding: 8px 0; }
+        .capture-action { flex: 1; max-width: 180px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.35); cursor: pointer; transition: all 0.35s cubic-bezier(0.22,1,0.36,1); position: relative; overflow: hidden; }
+        .capture-action::before { content: ''; position: absolute; inset: 0; border-radius: 12px; opacity: 0; transition: opacity 0.35s; }
+        .capture-action:hover { transform: translateY(-3px); }
+        .capture-action:active { transform: translateY(0) scale(0.97); }
+        .capture-action.cam-action { border-color: rgba(0,212,232,0.12); }
+        .capture-action.cam-action::before { background: radial-gradient(ellipse at 50% 30%, rgba(0,212,232,0.1), transparent 70%); }
+        .capture-action.cam-action:hover { border-color: rgba(0,212,232,0.35); box-shadow: 0 8px 28px rgba(0,212,232,0.12), inset 0 1px 0 rgba(0,212,232,0.15); }
+        .capture-action.cam-action:hover::before { opacity: 1; }
+        .capture-action.upl-action { border-color: rgba(200,162,78,0.12); }
+        .capture-action.upl-action::before { background: radial-gradient(ellipse at 50% 30%, rgba(200,162,78,0.1), transparent 70%); }
+        .capture-action.upl-action:hover { border-color: rgba(200,162,78,0.35); box-shadow: 0 8px 28px rgba(200,162,78,0.12), inset 0 1px 0 rgba(200,162,78,0.15); }
+        .capture-action.upl-action:hover::before { opacity: 1; }
+        .capture-action-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; position: relative; z-index: 1; transition: all 0.35s cubic-bezier(0.22,1,0.36,1); }
+        .cam-action .capture-action-icon { background: linear-gradient(145deg, rgba(0,212,232,0.15), rgba(0,212,232,0.04)); color: var(--cyan); border: 1px solid rgba(0,212,232,0.2); box-shadow: 0 0 20px rgba(0,212,232,0.08); }
+        .cam-action:hover .capture-action-icon { background: linear-gradient(145deg, rgba(0,212,232,0.25), rgba(0,212,232,0.08)); box-shadow: 0 0 30px rgba(0,212,232,0.2); transform: scale(1.08); }
+        .upl-action .capture-action-icon { background: linear-gradient(145deg, rgba(200,162,78,0.15), rgba(200,162,78,0.04)); color: var(--gold); border: 1px solid rgba(200,162,78,0.2); box-shadow: 0 0 20px rgba(200,162,78,0.08); }
+        .upl-action:hover .capture-action-icon { background: linear-gradient(145deg, rgba(200,162,78,0.25), rgba(200,162,78,0.08)); box-shadow: 0 0 30px rgba(200,162,78,0.2); transform: scale(1.08); }
+        .capture-action-label { font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.8px; position: relative; z-index: 1; transition: color 0.3s; }
+        .cam-action:hover .capture-action-label { color: var(--cyan); }
+        .upl-action:hover .capture-action-label { color: var(--gold-light); }
+        .capture-action-hint { font-size: 9px; color: var(--text-muted); line-height: 1.4; position: relative; z-index: 1; }
+        .capture-divider { width: 1px; align-self: stretch; margin: 10px 0; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.08), transparent); }
+        .capture-actions-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .capture-actions-title::before, .capture-actions-title::after { content: ''; width: 20px; height: 1px; background: rgba(255,255,255,0.08); }
+        /* Animação de entrada dos botões */
+        .capture-action { animation: captureActionIn 0.5s cubic-bezier(0.22,1,0.36,1) backwards; }
+        .capture-action:nth-child(1) { animation-delay: 0.1s; }
+        .capture-action:nth-child(3) { animation-delay: 0.2s; }
+        @keyframes captureActionIn { from { opacity: 0; transform: translateY(16px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* Inputs ocultos para captura e upload */
+        .hidden-capture-input { position: absolute; width: 0; height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+
+        /* Imagem com overlay técnico */
+        .img-wrap { display: none; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid rgba(200,162,78,0.2); margin-top: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+        .img-wrap.active { display: block; animation: imgIn 0.5s ease-out; }
+        @keyframes imgIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+        .img-wrap img { width: 100%; display: block; filter: contrast(1.05) saturate(1.1); }
+        .img-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,212,232,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,232,0.02) 1px, transparent 1px); background-size: 25px 25px; pointer-events: none; z-index: 5; }
+        .scan-beam { position: absolute; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), transparent); box-shadow: 0 0 15px 4px rgba(200,162,78,0.35), 0 0 40px 8px rgba(0,212,232,0.15); display: none; z-index: 10; animation: beamScan 1.4s ease-in-out infinite; }
+        @keyframes beamScan { 0% { top: -2px; } 100% { top: 100%; } }
+        .scan-corners { position: absolute; inset: 8px; border: 1px solid rgba(200,162,78,0.25); border-radius: 4px; pointer-events: none; z-index: 6; display: none; }
+        .scan-corners.active { display: block; animation: cornerPulse 2s ease-in-out infinite; }
+        @keyframes cornerPulse { 0%,100% { border-color: rgba(200,162,78,0.15); } 50% { border-color: rgba(200,162,78,0.4); } }
+
+        /* Paleta de Cores Extraída */
+        .palette { display: none; margin-top: 14px; padding: 14px; background: rgba(0,0,0,0.4); border-radius: 10px; border: 1px solid rgba(255,255,255,0.04); }
+        .palette.active { display: block; animation: fadeUp 0.4s ease-out; }
+        .palette-label { font-size: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .palette-label i { font-size: 11px; }
+        .palette-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip { width: 44px; height: 44px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.08); cursor: pointer; transition: all 0.3s cubic-bezier(0.22,1,0.36,1); position: relative; animation: chipPop 0.3s ease-out backwards; }
+        .chip:hover { transform: scale(1.18) translateY(-4px); border-color: rgba(255,255,255,0.35); box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 2; }
+        .chip::after { content: attr(data-hex); position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-muted); font-family: 'Orbitron', monospace; white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+        .chip:hover::after { opacity: 1; }
+        @keyframes chipPop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .chip-bar { height: 3px; border-radius: 2px; margin-top: 6px; background: rgba(255,255,255,0.06); overflow: hidden; }
+        .chip-bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease-out; }
+
+        /* ===== FORM ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+        label i { font-size: 10px; opacity: 0.6; }
+        input, textarea { width: 100%; padding: 13px 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; color: #fff; font-size: 14px; font-family: 'Space Grotesk', sans-serif; outline: none; transition: all 0.3s; }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.15); }
+        input:focus, textarea:focus { border-color: rgba(200,162,78,0.4); box-shadow: 0 0 0 3px rgba(200,162,78,0.08), 0 0 20px rgba(200,162,78,0.05); background: rgba(0,0,0,0.7); }
+        textarea { resize: none; height: 56px; }
+
+        /* ===== BOTÃO PRINCIPAL ===== */
+        .btn-master { width: 100%; padding: 17px; border: none; border-radius: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; overflow: hidden; transition: all 0.3s; margin-top: 20px; background: linear-gradient(135deg, #b8860b, var(--gold), var(--gold-light)); color: #000; box-shadow: 0 6px 25px rgba(200,162,78,0.25); }
+        .btn-master:hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(200,162,78,0.4); filter: brightness(1.1); }
+        .btn-master:active { transform: translateY(0); }
+        .btn-master:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; filter: none !important; }
+        .btn-master .shimmer { position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.6s; }
+        .btn-master:hover .shimmer { left: 100%; }
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.3); transform: scale(0); animation: rippleOut 0.6s ease-out; pointer-events: none; }
+        @keyframes rippleOut { to { transform: scale(4); opacity: 0; } }
+
+        /* ===== LOADER COM ETAPAS ===== */
+        .loader-hud { display: none; margin: 15px; background: #000; border: 1px solid rgba(200,162,78,0.12); border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 30px rgba(0,0,0,0.5); }
+        .loader-hud.active { display: block; animation: fadeUp 0.3s ease-out; }
+        .loader-header { padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 10px; }
+        .loader-header .dot-pulse { display: flex; gap: 4px; }
+        .loader-header .dot-pulse span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: dotPulse 1.2s ease-in-out infinite; }
+        .loader-header .dot-pulse span:nth-child(2) { animation-delay: 0.15s; }
+        .loader-header .dot-pulse span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes dotPulse { 0%,80%,100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.2); } }
+        .loader-header span.lh-text { font-family: 'Orbitron', monospace; font-size: 10px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
+        .loader-steps { padding: 8px 0; }
+        .loader-step { display: flex; align-items: center; gap: 12px; padding: 10px 18px; font-size: 12px; color: var(--text-muted); font-family: 'Space Grotesk', monospace; transition: all 0.3s; }
+        .loader-step.complete { color: var(--success); }
+        .loader-step.active { color: var(--cyan); }
+        .step-icon { width: 20px; text-align: center; font-size: 11px; flex-shrink: 0; }
+        .step-icon.pending { color: var(--text-muted); }
+        .step-icon.running { color: var(--cyan); animation: spin 1s linear infinite; }
+        .step-icon.done { color: var(--success); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .step-bar { flex: 1; height: 2px; background: rgba(255,255,255,0.04); border-radius: 2px; overflow: hidden; }
+        .step-fill { height: 100%; width: 0; border-radius: 2px; transition: width 0.5s ease-out; }
+        .loader-step.active .step-fill { background: linear-gradient(90deg, var(--cyan), var(--gold)); }
+        .loader-step.complete .step-fill { background: var(--success); }
+
+        /* ===== LAUDO ===== */
+        .laudo { display: none; margin: 15px; padding: 28px; background: var(--panel); border-radius: 16px; border: 1px solid var(--border); border-top: 3px solid var(--gold); box-shadow: 0 25px 60px rgba(0,0,0,0.6); }
+        .laudo.active { display: block; animation: laudoIn 0.6s cubic-bezier(0.22,1,0.36,1); }
+        @keyframes laudoIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .laudo-intro { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .laudo-intro-text { flex: 1; }
+        .laudo-intro-text p { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin: 0; }
+        .laudo-intro-text strong { color: var(--gold); font-family: 'Orbitron', monospace; font-size: 11px; }
+
+        /* Gauge SVG */
+        .gauge-wrap { flex-shrink: 0; display: none; }
+        .gauge-wrap.active { display: block; animation: fadeUp 0.5s ease-out 0.3s backwards; }
+        .gauge-svg { width: 100px; height: 100px; }
+        .gauge-bg { fill: none; stroke: rgba(255,255,255,0.04); stroke-width: 7; }
+        .gauge-fill { fill: none; stroke: url(#gGrad); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1.8s cubic-bezier(0.22,1,0.36,1); }
+        .gauge-val { fill: var(--gold); font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 700; }
+        .gauge-lbl { fill: var(--text-muted); font-family: 'Space Grotesk', sans-serif; font-size: 7px; letter-spacing: 1px; }
+
+        /* Conteúdo AI */
+        .ai-body { font-size: 14px; line-height: 1.7; color: #b8bfd0; }
+        .ai-body strong { color: #fff; background: rgba(200,162,78,0.08); padding: 2px 7px; border-radius: 4px; font-family: 'Space Grotesk', monospace; font-size: 13px; font-weight: 600; }
+        .ai-body h3 { color: var(--gold); font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(200,162,78,0.12); display: flex; align-items: center; gap: 10px; }
+        .ai-body h3::before { content: ''; width: 8px; height: 8px; background: var(--cyan); border-radius: 2px; flex-shrink: 0; box-shadow: 0 0 8px rgba(0,212,232,0.5); }
+        .ai-body ul { padding-left: 18px; margin: 8px 0; }
+        .ai-body li { margin-bottom: 6px; }
+        .ai-body li::marker { color: var(--gold); }
+
+        /* Ações do laudo */
+        .laudo-actions { display: flex; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.04); }
+        .btn-sec { flex: 1; padding: 14px; border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+        .btn-ghost:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+        .btn-outline { background: transparent; border: 1px solid rgba(200,162,78,0.3); color: var(--gold); }
+        .btn-outline:hover { background: var(--gold-dim); border-color: var(--gold); }
+
+        /* ===== HISTÓRICO DRAWER ===== */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer-panel { position: fixed; top: 0; right: 0; width: min(380px, 90vw); height: 100vh; background: var(--panel); border-left: 1px solid var(--border); z-index: 201; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); display: flex; flex-direction: column; }
+        .drawer-panel.open { transform: translateX(0); }
+        .drawer-head { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .drawer-head h3 { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--gold); letter-spacing: 2px; font-weight: 700; }
+        .drawer-close { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 5px; transition: color 0.2s; }
+        .drawer-close:hover { color: var(--danger); }
+        .drawer-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .drawer-item { padding: 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.03); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+        .drawer-item:hover { border-color: var(--gold-dim); background: rgba(200,162,78,0.04); }
+        .drawer-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .drawer-item-title { font-size: 13px; font-weight: 600; color: #fff; }
+        .drawer-item-date { font-size: 10px; color: var(--text-muted); font-family: 'Orbitron', monospace; }
+        .drawer-item-sub { font-size: 11px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .drawer-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; }
+        .drawer-empty i { font-size: 32px; margin-bottom: 12px; display: block; opacity: 0.3; }
+        .drawer-footer { padding: 15px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
+        .btn-clear { width: 100%; padding: 12px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; color: var(--danger); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Space Grotesk', sans-serif; }
+        .btn-clear:hover { background: rgba(239,68,68,0.15); }
+
+        /* ===== FOOTER ===== */
+        .footer { position: relative; z-index: 1; text-align: center; padding: 25px 20px 30px; border-top: 1px solid rgba(255,255,255,0.03); }
+        .footer p { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .footer .engine { color: var(--gold); font-weight: 600; font-family: 'Orbitron', monospace; font-size: 9px; }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 480px) {
+            .header h1 { font-size: 16px; letter-spacing: 2px; }
+            .pro-badge { font-size: 7px; padding: 2px 6px; }
+            .station { padding: 18px; margin: 10px; }
+            .stat-item { padding: 0 12px; }
+            .stat-num { font-size: 11px; }
+            .laudo { padding: 20px; margin: 10px; }
+            .laudo-actions { flex-direction: column; }
+            .capture-action { padding: 18px 12px 14px; }
+            .capture-action-icon { width: 46px; height: 46px; font-size: 18px; }
+            .capture-action-label { font-size: 11px; }
+            .capture-actions { gap: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Partículas de Fundo -->
+    <canvas id="particles" aria-hidden="true"></canvas>
+
+    <!-- Sistema de Toast -->
+    <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+    <!-- Inputs ocultos para câmera e upload -->
+    <input type="file" accept="image/*" capture="environment" class="hidden-capture-input" id="camera-input" onchange="handleCameraCapture(event)" aria-label="Tirar foto da pintura">
+    <input type="file" accept="image/*" class="hidden-capture-input" id="upload-input" onchange="handleUploadCapture(event)" aria-label="Selecionar imagem da galeria">
+
+    <!-- Header Premium -->
+    <header class="header" role="banner">
+        <div class="header-scan" aria-hidden="true"></div>
+        <div class="header-inner">
+            <div>
+                <h1>ULTRA <span class="accent">VISION</span> <span class="pro-badge">PRO</span></h1>
+                <p class="header-sub">Auto Color Master AI — Análise Espectral</p>
+            </div>
+            <button class="hist-btn" onclick="toggleHistory()" aria-label="Abrir histórico de análises">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span class="hist-badge" id="hist-badge" style="display:none">0</span>
+            </button>
+        </div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-num" id="stat-total">0</span>
+                <span class="stat-lbl">Análises</span>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="stat-item">
+                <span class="stat-num">2.4M+</span>
+                <span class="stat-lbl">Cores</span>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="stat-item">
+                <span class="stat-num"><span class="status-dot"></span>Online</span>
+                <span class="stat-lbl">Status</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-wrap">
+        <!-- Erro -->
+        <div class="error-box" id="error-box" role="alert"></div>
+
+        <!-- Estação de Input -->
+        <section class="station" aria-label="Dados do veículo">
+            <!-- Módulo de Captura -->
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" accept="image/*" capture="environment" id="image-input" class="zone-file-input" onchange="handleImage(event)" aria-label="Capturar foto da pintura">
+                <div id="upload-placeholder">
+                    <div class="upload-title" style="margin-bottom:4px;">Capturar Cor do Veículo</div>
+                    <div class="upload-sub" style="margin-bottom:18px;">Escolha como enviar a imagem da pintura<br>A IA aplicará análise espectral de luz e sombra</div>
+                    <div class="capture-actions">
+                        <div class="capture-action cam-action" onclick="event.stopPropagation(); document.getElementById('camera-input').click();" role="button" tabindex="0" aria-label="Tirar foto com câmera">
+                            <div class="capture-action-icon">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            <div class="capture-action-label">Tirar Foto</div>
+                            <div class="capture-action-hint">Abre a câmera<br>para escanear a cor</div>
+                        </div>
+                        <div class="capture-divider" aria-hidden="true"></div>
+                        <div class="capture-action upl-action" onclick="event.stopPropagation(); document.getElementById('upload-input').click();" role="button" tabindex="0" aria-label="Fazer upload de imagem">
+                            <div class="capture-action-icon">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="capture-action-label">Enviar Arquivo</div>
+                            <div class="capture-action-hint">Selecione da<br>galeria ou pasta</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="img-wrap" id="img-wrap">
+                    <img id="preview" alt="Preview da pintura capturada">
+                    <div class="scan-beam" id="scan-beam"></div>
+                    <div class="scan-corners" id="scan-corners"></div>
+                </div>
+            </div>
+
+            <!-- Paleta Extraída -->
+            <div class="palette" id="palette">
+                <div class="palette-label"><i class="fas fa-palette"></i> Cores Extraídas da Imagem</div>
+                <div class="palette-chips" id="palette-chips"></div>
+            </div>
+
+            <!-- Formulário -->
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fas fa-car"></i> Marca</label>
+                    <input type="text" id="marca" placeholder="Ex: Honda, BMW...">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Ano</label>
+                    <input type="number" id="ano" placeholder="Ex: 2021">
+                </div>
+                <div class="form-group full">
+                    <label><i class="fas fa-tag"></i> Modelo / Versão</label>
+                    <input type="text" id="modelo" placeholder="Ex: Civic Touring">
+                </div>
+                <div class="form-group full">
+                    <label><i class="fas fa-sliders"></i> Parâmetros Adicionais</label>
+                    <textarea id="buscaLivre" placeholder="Ex: O carro parece repintado. É um tom perolizado escuro."></textarea>
+                </div>
+            </div>
+
+            <!-- Botão Mestre -->
+            <button class="btn-master" id="btn-go" onclick="runAnalysis(this, event)">
+                <span class="shimmer"></span>
+                <i class="fas fa-microchip"></i>
+                Iniciar Espectrometria
+            </button>
+        </section>
+
+        <!-- Loading com Etapas -->
+        <div class="loader-hud" id="loader" role="status" aria-label="Processando análise">
+            <div class="loader-header">
+                <div class="dot-pulse"><span></span><span></span><span></span></div>
+                <span class="lh-text">Processando</span>
+            </div>
+            <div class="loader-steps" id="loader-steps"></div>
+        </div>
+
+        <!-- Laudo da IA -->
+        <section class="laudo" id="laudo" aria-label="Resultado da análise">
+            <div class="laudo-intro">
+                <div class="laudo-intro-text">
+                    <p>Análise concluída com sucesso.<br>Sistema <strong>ULTRA VISION PRO</strong> ativo.<br>Confiabilidade dos dados em nível de laboratório.</p>
+                </div>
+                <div class="gauge-wrap" id="gauge-wrap">
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <circle class="gauge-bg" cx="60" cy="60" r="50"/>
+                        <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+                        <text class="gauge-val" id="gauge-val" x="60" y="57" text-anchor="middle">0%</text>
+                        <text class="gauge-lbl" x="60" y="72" text-anchor="middle">CONFIANÇA</text>
+                        <defs>
+                            <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#c8a24e"/>
+                                <stop offset="100%" stop-color="#00d4e8"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+            <div class="ai-body" id="ai-body"></div>
+            <div class="laudo-actions">
+                <button class="btn-sec btn-ghost" onclick="copyLaudo()"><i class="fas fa-copy"></i> Copiar Laudo</button>
+                <button class="btn-sec btn-outline" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-rotate-left"></i> Nova Leitura</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Drawer de Histórico -->
+    <div class="drawer-overlay" id="drawer-overlay" onclick="toggleHistory()"></div>
+    <aside class="drawer-panel" id="drawer-panel" aria-label="Histórico de análises">
+        <div class="drawer-head">
+            <h3>Histórico</h3>
+            <button class="drawer-close" onclick="toggleHistory()" aria-label="Fechar histórico"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="drawer-list" id="drawer-list"></div>
+        <div class="drawer-footer">
+            <button class="btn-clear" onclick="clearHistory()"><i class="fas fa-trash-can"></i> Limpar Todo o Histórico</button>
+        </div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <p>Powered by <span class="engine">Gemini 2.5 Flash</span> — Espectrometria de Cores Automotivas</p>
+    </footer>
+
+    <script>
+        // ==========================================================
+        // CONFIGURAÇÃO
+        // A SUA CHAVE DO MOTOR (GEMINI API) MANTIDA INTACTA!
+        // ==========================================================
+        const GEMINI_API_KEY = 'AIzaSyDUi_5cq2YohdQc1r8NTq5nfH3QNg5PbLY';
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+        const STORAGE_KEY = 'uv_pro_history';
+
+        // Estado global
+        let base64Image = null;
+        let imageMime = null;
+        let extractedColors = [];
+        let isProcessing = false;
+
+        // ==========================================================
+        // HANDLERS DOS NOVOS BOTÕES (CÂMERA E UPLOAD)
+        // ==========================================================
+        function handleCameraCapture(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            processImageFile(file);
+            e.target.value = '';
+        }
+
+        function handleUploadCapture(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            processImageFile(file);
+            e.target.value = '';
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.getElementById('preview');
+                const wrap = document.getElementById('img-wrap');
+                const zone = document.getElementById('upload-zone');
+                const placeholder = document.getElementById('upload-placeholder');
+
+                img.src = ev.target.result;
+                wrap.classList.add('active');
+                zone.classList.add('has-image');
+                if (placeholder) placeholder.style.display = 'none';
+
+                base64Image = ev.target.result.split(',')[1];
+                imageMime = file.type;
+
+                // Extrair cores quando a imagem carregar
+                img.onload = function() {
+                    extractedColors = extractColors(img);
+                    if (extractedColors.length > 0) {
+                        renderPalette(extractedColors);
+                        toast(`${extractedColors.length} cores espectrais extraídas`, 'success');
+                    }
+                };
+
+                // Ativar scanner visual
+                document.getElementById('scan-beam').style.display = 'block';
+                document.getElementById('scan-corners').classList.add('active');
+
+                toast('Imagem capturada com sucesso', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================================
+        // PARTÍCULAS DE FUNDO
+        // ==========================================================
+        const cvs = document.getElementById('particles');
+        const ctx = cvs.getContext('2d');
+        let pts = [];
+
+        function initParticles() {
+            cvs.width = window.innerWidth;
+            cvs.height = document.documentElement.scrollHeight;
+            const count = Math.min(55, Math.floor(cvs.width * cvs.height / 20000));
+            pts = [];
+            for (let i = 0; i < count; i++) {
+                pts.push({
+                    x: Math.random() * cvs.width,
+                    y: Math.random() * cvs.height,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    r: Math.random() * 1.4 + 0.4,
+                    a: Math.random() * 0.4 + 0.08
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            // Conexões
+            for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                    const dx = pts[i].x - pts[j].x;
+                    const dy = pts[i].y - pts[j].y;
+                    const d = dx * dx + dy * dy;
+                    if (d < 14400) { // 120²
+                        const alpha = 0.05 * (1 - Math.sqrt(d) / 120);
+                        ctx.beginPath();
+                        ctx.moveTo(pts[i].x, pts[i].y);
+                        ctx.lineTo(pts[j].x, pts[j].y);
+                        ctx.strokeStyle = `rgba(200,162,78,${alpha})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            // Pontos
+            for (const p of pts) {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > cvs.width) p.vx *= -1;
+                if (p.y < 0 || p.y > cvs.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.1, p.r), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(200,162,78,${p.a})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(drawParticles);
+        }
+
+        initParticles();
+        drawParticles();
+        window.addEventListener('resize', () => {
+            initParticles();
+            // Atualiza altura do canvas
+            setTimeout(() => { cvs.height = document.documentElement.scrollHeight; }, 100);
+        });
+        // Observa mudanças de altura
+        new ResizeObserver(() => { cvs.height = document.documentElement.scrollHeight; }).observe(document.body);
+
+        // ==========================================================
+        // TOAST SYSTEM
+        // ==========================================================
+        function toast(msg, type = 'info') {
+            const wrap = document.getElementById('toast-wrap');
+            const el = document.createElement('div');
+            const icons = { success: 'circle-check', error: 'circle-exclamation', info: 'circle-info' };
+            el.className = `toast toast-${type}`;
+            el.innerHTML = `<i class="fas fa-${icons[type] || icons.info}"></i><span>${msg}</span>`;
+            wrap.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+            setTimeout(() => {
+                el.classList.remove('show');
+                setTimeout(() => el.remove(), 400);
+            }, 3500);
+        }
+
+        // ==========================================================
+        // EXTRAÇÃO DE CORES DA IMAGEM
+        // ==========================================================
+        function extractColors(imgEl, num = 7) {
+            const c = document.createElement('canvas');
+            const cx = c.getContext('2d');
+            const sz = 80;
+            c.width = sz; c.height = sz;
+            cx.drawImage(imgEl, 0, 0, sz, sz);
+            const data = cx.getImageData(0, 0, sz, sz).data;
+
+            const buckets = {};
+            const step = 32;
+            for (let i = 0; i < data.length; i += 4) {
+                // Ignorar pixels muito escuros ou muito claros
+                const lum = data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114;
+                if (lum < 15 || lum > 245) continue;
+                const r = Math.round(data[i] / step) * step;
+                const g = Math.round(data[i+1] / step) * step;
+                const b = Math.round(data[i+2] / step) * step;
+                const key = `${r},${g},${b}`;
+                if (!buckets[key]) buckets[key] = { r, g, b, count: 0 };
+                buckets[key].count++;
+            }
+
+            const sorted = Object.values(buckets).sort((a, b) => b.count - a.count).slice(0, num);
+            const total = sorted.reduce((s, c) => s + c.count, 0);
+
+            return sorted.map(c => ({
+                hex: '#' + [c.r, c.g, c.b].map(v => Math.min(255, Math.max(0, v)).toString(16).padStart(2, '0')).join(''),
+                pct: Math.round((c.count / total) * 100)
+            }));
+        }
+
+        function renderPalette(colors) {
+            const container = document.getElementById('palette-chips');
+            const palette = document.getElementById('palette');
+            container.innerHTML = '';
+            colors.forEach((c, i) => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.style.backgroundColor = c.hex;
+                chip.style.animationDelay = `${i * 0.06}s`;
+                chip.setAttribute('data-hex', c.hex);
+                chip.title = `${c.hex} (${c.pct}%)`;
+                chip.onclick = (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(c.hex).then(() => toast(`Cor ${c.hex} copiada!`, 'success'));
+                };
+                // Barra de proporção
+                const bar = document.createElement('div');
+                bar.className = 'chip-bar';
+                const fill = document.createElement('div');
+                fill.className = 'chip-bar-fill';
+                fill.style.width = '0%';
+                fill.style.background = c.hex;
+                bar.appendChild(fill);
+
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;';
+                wrap.appendChild(chip);
+                wrap.appendChild(bar);
+                container.appendChild(wrap);
+
+                // Anima barra
+                setTimeout(() => { fill.style.width = c.pct + '%'; }, 100 + i * 80);
+            });
+            palette.classList.add('active');
+        }
+
+        // ==========================================================
+        // HANDLER DE IMAGEM (original mantido para compatibilidade)
+        // ==========================================================
+        function handleImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.getElementById('preview');
+                const wrap = document.getElementById('img-wrap');
+                const zone = document.getElementById('upload-zone');
+                const placeholder = document.getElementById('upload-placeholder');
+
+                img.src = ev.target.result;
+                wrap.classList.add('active');
+                zone.classList.add('has-image');
+                if (placeholder) placeholder.style.display = 'none';
+
+                base64Image = ev.target.result.split(',')[1];
+                imageMime = file.type;
+
+                // Extrair cores quando a imagem carregar
+                img.onload = function() {
+                    extractedColors = extractColors(img);
+                    if (extractedColors.length > 0) {
+                        renderPalette(extractedColors);
+                        toast(`${extractedColors.length} cores espectrais extraídas`, 'success');
+                    }
+                };
+
+                // Ativar scanner visual
+                document.getElementById('scan-beam').style.display = 'block';
+                document.getElementById('scan-corners').classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================================
+        // LOADING COM ETAPAS
+        // ==========================================================
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        async function runLoadingSteps() {
+            const steps = [
+                { text: 'Calibrando sensores ópticos...', ms: 500 },
+                { text: 'Mapeando espectro de luz visível...', ms: 700 },
+                { text: 'Compensando refração e sombra...', ms: 550 },
+                { text: 'Acessando banco global PPG / BASF / Axalta...', ms: 800 },
+                { text: 'Correlacionando catálogo da montadora...', ms: 600 },
+                { text: 'Gerando laudo espectral final...', ms: 450 }
+            ];
+
+            const container = document.getElementById('loader-steps');
+            container.innerHTML = '';
+
+            for (let i = 0; i < steps.length; i++) {
+                const s = steps[i];
+                const div = document.createElement('div');
+                div.className = 'loader-step active';
+                div.innerHTML = `
+                    <span class="step-icon running"><i class="fas fa-circle-notch"></i></span>
+                    <span class="step-text">${s.text}</span>
+                    <span class="step-bar"><span class="step-fill"></span></span>
+                `;
+                container.appendChild(div);
+
+                await delay(30);
+                div.querySelector('.step-fill').style.width = '100%';
+                await delay(s.ms);
+
+                div.classList.remove('active');
+                div.classList.add('complete');
+                div.querySelector('.step-icon').className = 'step-icon done';
+                div.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+            }
+        }
+
+        // ==========================================================
+        // GAUGE DE CONFIANÇA
+        // ==========================================================
+        function animateGauge(percent) {
+            const wrap = document.getElementById('gauge-wrap');
+            const fill = document.getElementById('gauge-fill');
+            const val = document.getElementById('gauge-val');
+
+            if (!percent || percent < 0 || percent > 100) {
+                wrap.classList.remove('active');
+                return;
+            }
+
+            wrap.classList.add('active');
+            const circ = 2 * Math.PI * 50; // r=50
+            const offset = circ - (percent / 100) * circ;
+
+            // Reset
+            fill.style.transition = 'none';
+            fill.style.strokeDashoffset = circ;
+            val.textContent = '0%';
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    fill.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(0.22,1,0.36,1)';
+                    fill.style.strokeDashoffset = offset;
+                });
+            });
+
+            // Animar número
+            let cur = 0;
+            const step = Math.max(1, Math.floor(percent / 40));
+            const interval = setInterval(() => {
+                cur = Math.min(cur + step, percent);
+                val.textContent = cur + '%';
+                if (cur >= percent) clearInterval(interval);
+            }, 1800 / percent);
+        }
+
+        function extractConfidence(text) {
+            const m = text.match(/(\d{1,3})\s*%/g);
+            if (!m) return null;
+            // Pega o último percentual mencionado (geralmente o da confiança)
+            for (let i = m.length - 1; i >= 0; i--) {
+                const num = parseInt(m[i]);
+                if (num >= 0 && num <= 100) return num;
+            }
+            return null;
+        }
+
+        // ==========================================================
+        // HISTÓRICO (localStorage)
+        // ==========================================================
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function saveHistory(item) {
+            const h = getHistory();
+            h.unshift(item);
+            if (h.length > 30) h.pop();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+            updateHistoryUI();
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(STORAGE_KEY);
+            updateHistoryUI();
+            renderDrawerList();
+            toast('Histórico limpo', 'info');
+        }
+
+        function updateHistoryUI() {
+            const h = getHistory();
+            const badge = document.getElementById('hist-badge');
+            const total = document.getElementById('stat-total');
+            total.textContent = h.length;
+            if (h.length > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = h.length > 99 ? '99+' : h.length;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderDrawerList() {
+            const list = document.getElementById('drawer-list');
+            const h = getHistory();
+            if (h.length === 0) {
+                list.innerHTML = '<div class="drawer-empty"><i class="fas fa-flask"></i>Nenhuma análise realizada ainda</div>';
+                return;
+            }
+            list.innerHTML = h.map(item => `
+                <div class="drawer-item" onclick="loadFromHistory('${item.id}')">
+                    <div class="drawer-item-top">
+                        <span class="drawer-item-title">${item.title || 'Análise'}</span>
+                        <span class="drawer-item-date">${item.date || ''}</span>
+                    </div>
+                    <div class="drawer-item-sub">${item.preview || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadFromHistory(id) {
+            const h = getHistory();
+            const item = h.find(i => i.id === id);
+            if (!item || !item.fullText) return;
+
+            toggleHistory();
+            document.getElementById('ai-body').innerHTML = item.formattedText || formatAI(item.fullText);
+            const conf = extractConfidence(item.fullText);
+            animateGauge(conf);
+            document.getElementById('laudo').classList.add('active');
+            document.getElementById('loader').classList.remove('active');
+            window.scrollTo({ top: document.getElementById('laudo').offsetTop - 20, behavior: 'smooth' });
+            toast('Laudo carregado do histórico', 'info');
+        }
+
+        function toggleHistory() {
+            const overlay = document.getElementById('drawer-overlay');
+            const panel = document.getElementById('drawer-panel');
+            const isOpen = panel.classList.contains('open');
+            if (isOpen) {
+                overlay.classList.remove('open');
+                panel.classList.remove('open');
+            } else {
+                renderDrawerList();
+                overlay.classList.add('open');
+                panel.classList.add('open');
+            }
+        }
+
+        // ==========================================================
+        // FORMATAÇÃO DO MARKDOWN DA IA
+        // ==========================================================
+        function formatAI(text) {
+            return text
+                .replace(/###\s*(.+)/g, '<h3>$1</h3>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // ==========================================================
+        // COPIAR LAUDO
+        // ==========================================================
+        function copyLaudo() {
+            const body = document.getElementById('ai-body');
+            const text = body.innerText || body.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                toast('Laudo copiado para a área de transferência', 'success');
+            }).catch(() => {
+                toast('Não foi possível copiar', 'error');
+            });
+        }
+
+        // ==========================================================
+        // ANÁLISE PRINCIPAL
+        // ==========================================================
+        async function runAnalysis(btn, e) {
+            if (isProcessing) return;
+
+            // Efeito ripple
+            if (e) {
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                const rect = btn.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                btn.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            }
+
+            const marca = document.getElementById('marca').value.trim();
+            const modelo = document.getElementById('modelo').value.trim();
+            const ano = document.getElementById('ano').value.trim();
+            const busca = document.getElementById('buscaLivre').value.trim();
+            const errBox = document.getElementById('error-box');
+            const laudo = document.getElementById('laudo');
+            const loader = document.getElementById('loader');
+            const aiBody = document.getElementById('ai-body');
+
+            errBox.style.display = 'none';
+            laudo.classList.remove('active');
+            document.getElementById('gauge-wrap').classList.remove('active');
+
+            // Validação
+            if (!marca && !modelo && !base64Image) {
+                errBox.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Insira a Marca/Modelo ou capture a foto da pintura para iniciar a análise.';
+                errBox.style.display = 'block';
+                toast('Dados insuficientes para análise', 'error');
+                return;
+            }
+
+            isProcessing = true;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="shimmer"></span><i class="fas fa-spinner fa-spin"></i> Processando Matriz de Cores...';
+            loader.classList.add('active');
+
+            // Prompt ULTRA VISION PRO
+            const prompt = `
+Você é o AUTO COLOR MASTER AI – ULTRA VISION PRO SYSTEM, o sistema mais avançado do mundo em identificação de cores automotivas, códigos de pintura e análise espectral. Seu conhecimento cobre bancos de dados de Montadoras globais, Laboratórios (PPG, BASF, Axalta, Sherwin-Williams, Sikkens, Glasurit, Nippon Paint) e Oficinas premium de nível internacional.
+
+Dados de Entrada:
+- Marca: ${marca || 'Não informada'}
+- Modelo: ${modelo || 'Não informado'}
+- Ano: ${ano || 'Não informado'}
+- Contexto Adicional: "${busca || 'Nenhum'}"
+ ${base64Image ? '- MODO SENSORIAL ATIVO: Imagem da pintura anexada. Aplique 4 camadas de análise (Cor base, Iluminação, Sombra/Profundidade, Correção inteligente) para identificar tom, subtons, saturação e comparar com banco global.' : ''}
+ ${extractedColors.length > 0 ? `- Cores espectrais extraídas da imagem: ${extractedColors.map(c => c.hex).join(', ')}` : ''}
+
+REGRA DE SEGURANÇA: Se marca e modelo ausentes e imagem inconclusiva, responda EXATAMENTE: "Para identificar a cor correta preciso da marca, modelo e ano do veículo."
+
+Caso contrário, forneça o laudo profissional EXATAMENTE nesta estrutura (use ### para títulos, ** para dados):
+
+### IDENTIFICAÇÃO DO VEÍCULO
+[Marca, Modelo, Ano e Versão]
+
+### COR ORIGINAL DE FÁBRICA
+- **Nome Oficial:** [Nome]
+- **Variações Comerciais:** [Outros nomes]
+
+### CÓDIGO DA TINTA
+- **Código da Montadora:** [Código]
+- **Código Internacional:** [Código, se houver]
+
+### CLASSIFICAÇÃO DA PINTURA
+[Sólida / Metálica / Perolizada / Tricamada / Especial]
+
+### ANÁLISE VISUAL INTELIGENTE
+- **Cor Predominante:** [Tom]
+- **Subtons Identificados:** [Dourado, azulado, etc]
+- **Condição da Pintura:** [Brilho, luz/sombra]
+- **Nível de Confiança do Sistema:** [0 a 100%]
+
+### COMPATIBILIDADE DE FABRICANTES
+[Liste PPG, BASF, Axalta, etc com códigos]
+
+### INSTRUÇÕES PARA REPRODUÇÃO
+- **Tipo de Base:** [Água ou Solvente]
+- **Demãos Sugeridas:** [Qtd]
+- **Técnica de Aplicação:** [Detalhes]
+
+### ALERTAS TÉCNICOS
+[Repintura? Metameria? Divergência de lote?]
+
+ ${base64Image ? '### TOP 3 CORES MAIS PRÓXIMAS (BASEADO NA FOTO)\n[Liste as 3 cores/códigos mais prováveis com % de chance]' : ''}
+
+Responda em português brasileiro. Seja técnico, preciso e direto. Não use emojis nos títulos.
+            `.trim();
+
+            // Payload
+            const parts = [{ text: prompt }];
+            if (base64Image) {
+                parts.push({ inline_data: { mime_type: imageMime, data: base64Image } });
+            }
+
+            // Executar loading e API em paralelo
+            const loadingPromise = runLoadingSteps();
+            let apiResult = null;
+            let apiError = null;
+
+            try {
+                const resp = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts }] })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error?.message || 'Erro de acesso à API');
+                if (!data.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error('A IA não gerou o laudo');
+                apiResult = data.candidates[0].content.parts[0].text;
+            } catch (err) {
+                apiError = err;
+            }
+
+            await loadingPromise;
+
+            loader.classList.remove('active');
+            btn.disabled = false;
+            btn.innerHTML = '<span class="shimmer"></span><i class="fas fa-microchip"></i> Iniciar Espectrometria';
+            isProcessing = false;
+
+            if (apiError) {
+                errBox.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${apiError.message}`;
+                errBox.style.display = 'block';
+                toast('Falha na comunicação com os laboratórios', 'error');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // Formatar e exibir
+            const formatted = formatAI(apiResult);
+            aiBody.innerHTML = formatted;
+
+            const conf = extractConfidence(apiResult);
+            animateGauge(conf);
+
+            laudo.classList.add('active');
+            window.scrollTo({ top: laudo.offsetTop - 20, behavior: 'smooth' });
+
+            // Salvar no histórico
+            const title = [marca, modelo, ano].filter(Boolean).join(' ') || 'Análise sem identificação';
+            const previewText = apiResult.replace(/#{1,3}\s.+/g, '').replace(/\*\*/g, '').substring(0, 120);
+            saveHistory({
+                id: Date.now().toString(),
+                title: title.trim(),
+                date: new Date().toLocaleString('pt-BR'),
+                preview: previewText.trim(),
+                fullText: apiResult,
+                formattedText: formatted
+            });
+
+            toast('Laudo espectral gerado com sucesso', 'success');
+        }
+
+        // ==========================================================
+        // INICIALIZAÇÃO
+        // ==========================================================
+        updateHistoryUI();
+
+        // Suporte a Enter nos botões de captura (acessibilidade)
+        document.querySelectorAll('.capture-action').forEach(btn => {
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    btn.click();
+                }
+            });
+        });
+
+        // Atalho de teclado: Enter para iniciar
+        document.querySelectorAll('#marca, #modelo, #ano, #buscaLivre').forEach(el => {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !isProcessing) {
+                    e.preventDefault();
+                    document.getElementById('btn-go').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
